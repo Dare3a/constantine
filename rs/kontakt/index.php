@@ -1,5 +1,5 @@
 <?php
-// Uključivanje prikaza grešaka za debagovanje (ako zatreba, skloni // sa početka donje tri linije)
+// Uključivanje prikaza grešaka za debagovanje
 // ini_set('display_errors', 1);
 // ini_set('display_startup_errors', 1);
 // error_reporting(E_ALL);
@@ -7,11 +7,10 @@
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-// POPRAVLJENO: Korišćenje sigurnih, relativnih putanja umesto fiksnih loopia staza
-// NAPOMENA: Pošto je PHPMailer folder u engleskom /contact/ folderu, ova putanja se vraća jedan korak unazad iz /rs/ i ulazi tamo.
-require __DIR__ . '/../contact/PHPMailer/src/Exception.php';
-require __DIR__ . '/../contact/PHPMailer/src/PHPMailer.php';
-require __DIR__ . '/../contact/PHPMailer/src/SMTP.php';
+// POPRAVLJENO: Sada vuče PHPMailer iz svog lokalnog /rs/ foldera, nema greške sa putanjama
+require __DIR__ . '/PHPMailer/src/Exception.php';
+require __DIR__ . '/PHPMailer/src/PHPMailer.php';
+require __DIR__ . '/PHPMailer/src/SMTP.php';
 
 $mail = new PHPMailer(true);
 $your_email = 'test@restop.rs'; // <<=== update to your email address
@@ -53,7 +52,6 @@ if(isset($_POST['submit']))
     {
        //send the email
        $to = $your_email;
-       // SREĐENO: Naslov prilagođen za srpsku verziju sajta
        $subject = "Nova poruka sa kontakt forme - Constantine The Great, RS";
        $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
 
@@ -74,20 +72,18 @@ if(isset($_POST['submit']))
             $mail->Password   = '4onlinEE#14sD';
             $mail->Port       = 587;
 
-            // POPRAVLJENO: Podešavanje enkodiranja za naša slova (Č, Ć, Š, Ž)
             $mail->CharSet    = 'UTF-8';
 
             //Recipients
             $mail->setFrom('online@constantinethegreatbelgrade.com', 'Contact form');
             $mail->addAddress('info@hotel-constantine.com', 'constantinethegreatbelgrade.com');
 
-            // POPRAVLJENO: Ispravljen parametar koji je rušio PHP 8
             $mail->addReplyTo($visitor_email, $name);
 
             //Content
             $mail->isHTML(true);
             $mail->Subject = $subject;
-            $mail->Body    = nl2br($body); // Pretvara nove redove u <br> za HTML mejl
+            $mail->Body    = nl2br($body);
             $mail->AltBody = $body;
 
             $mail->send();
