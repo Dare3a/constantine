@@ -1,15 +1,25 @@
 <?php
+// Uključivanje prikaza grešaka za debagovanje (ako zatreba, skloni // sa početka donje tri linije)
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+// error_reporting(E_ALL);
+
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require '/www/webvol22/qd/77lj6cnq6x6mggt/constantinethegreatbelgrade.com/public_html/contact/PHPMailer/src/Exception.php';
-require '/www/webvol22/qd/77lj6cnq6x6mggt/constantinethegreatbelgrade.com/public_html/contact/PHPMailer/src/PHPMailer.php';
-require '/www/webvol22/qd/77lj6cnq6x6mggt/constantinethegreatbelgrade.com/public_html/contact/PHPMailer/src/SMTP.php';
+// POPRAVLJENO: Korišćenje sigurnih, relativnih putanja umesto fiksnih loopia staza
+// NAPOMENA: Pošto je PHPMailer folder u engleskom /contact/ folderu, ova putanja se vraća jedan korak unazad iz /rs/ i ulazi tamo.
+require __DIR__ . '/../contact/PHPMailer/src/Exception.php';
+require __DIR__ . '/../contact/PHPMailer/src/PHPMailer.php';
+require __DIR__ . '/../contact/PHPMailer/src/SMTP.php';
 
 $mail = new PHPMailer(true);
-$your_email ='test@restop.rs';// <<=== update to your email address
+$your_email = 'test@restop.rs'; // <<=== update to your email address
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $errors = '';
 $name = '';
 $visitor_email = '';
@@ -18,104 +28,88 @@ $user_message = '';
 
 if(isset($_POST['submit']))
 {
-	
-	$name = $_POST['name'];
-	$visitor_email = $_POST['email'];
-	$visitor_naslov = $_POST['naslov'];
-	$user_message = $_POST['comments'];
-	///------------Do Validations-------------
-	if(empty($name)||empty($visitor_email))
-	{
-		$errors .= "\n Ime i prezime su obavezna polja. ";	
-	}
-	
-	if(IsInjected($visitor_email))
-	{
-		$errors .= "\n Pogrešna email adresa!";
-	}
-	if(empty($_SESSION['6_letters_code'] ) ||
-	  strcasecmp($_SESSION['6_letters_code'], $_POST['6_letters_code']) != 0)
-	{
-	//Note: the captcha code is compared case insensitively.
-	//if you want case sensitive match, update the check above to
-	// strcmp()
-		$errors .= "\n Niste uneli tačan captcha kod!";
-	}
-	
-	if(empty($errors))
-	{
-		//send the email
-		$to = $your_email;
-		$subject="New email from your contact form - Constantine The Great, RS";
-		$from = $your_email;
-		$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
-		
-		$body = "Korisnik  $name je poslao poruku:\n\n".
-		"Kontakt osoba: $name\n".
-		"Email: $visitor_email \n".
-		"Telefon: $visitor_naslov \n".
-		"Poruka: \n ".
-		"$user_message\n".
-		"IP adresa korisnika: $ip\n";	
-		
-		$headers = "From: $from \r\n";
-		$headers .= "Reply-To: $visitor_email \r\n";
-		
-//		mail($to, $subject, $body,$headers);
+    $name = $_POST['name'];
+    $visitor_email = $_POST['email'];
+    $visitor_naslov = $_POST['naslov'];
+    $user_message = $_POST['comments'];
+
+    ///------------Do Validations-------------
+    if(empty($name)||empty($visitor_email))
+    {
+       $errors .= "\n Ime i prezime su obavezna polja. ";
+    }
+
+    if(IsInjected($visitor_email))
+    {
+       $errors .= "\n Pogrešna email adresa!";
+    }
+
+    if(empty($_SESSION['6_letters_code'] ) || strcasecmp($_SESSION['6_letters_code'], $_POST['6_letters_code']) != 0)
+    {
+       $errors .= "\n Niste uneli tačan captcha kod!";
+    }
+
+    if(empty($errors))
+    {
+       //send the email
+       $to = $your_email;
+       // SREĐENO: Naslov prilagođen za srpsku verziju sajta
+       $subject = "Nova poruka sa kontakt forme - Constantine The Great, RS";
+       $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+
+       $body = "Korisnik  $name je poslao poruku:\n\n".
+               "Kontakt osoba: $name\n".
+               "Email: $visitor_email \n".
+               "Telefon: $visitor_naslov \n".
+               "Poruka: \n ".
+               "$user_message\n".
+               "IP adresa korisnika: $ip\n";
 
         try {
             //Server settings
-            //    $mail->SMTPDebug = SMTP::DEBUG_SERVER;                      //Enable verbose debug output
-            $mail->isSMTP();                                            //Send using SMTP
-            $mail->Host       = 'mailcluster.loopia.se';                     //Set the SMTP server to send through
-            $mail->SMTPAuth   = true;                                   //Enable SMTP authentication
-            $mail->Username   = 'online@constantinethegreatbelgrade.com';                     //SMTP username
-            $mail->Password   = '4onlinEE#14sD';                               //SMTP password
-//            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;            //Enable implicit TLS encryption
-            $mail->Port       = 587;                                    //TCP port to connect to; use 587 if you have set `SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS`
+            $mail->isSMTP();
+            $mail->Host       = 'mailcluster.loopia.se';
+            $mail->SMTPAuth   = true;
+            $mail->Username   = 'online@constantinethegreatbelgrade.com';
+            $mail->Password   = '4onlinEE#14sD';
+            $mail->Port       = 587;
+
+            // POPRAVLJENO: Podešavanje enkodiranja za naša slova (Č, Ć, Š, Ž)
+            $mail->CharSet    = 'UTF-8';
 
             //Recipients
             $mail->setFrom('online@constantinethegreatbelgrade.com', 'Contact form');
-//            $mail->addAddress('pgajic@gmail.com', 'constantinethegreatbelgrade.com');     //Add a recipient
-            $mail->addAddress('info@hotel-constantine.com', 'constantinethegreatbelgrade.com');     //Add a recipient
-            $mail->addReplyTo($visitor_email, $from);
+            $mail->addAddress('info@hotel-constantine.com', 'constantinethegreatbelgrade.com');
+
+            // POPRAVLJENO: Ispravljen parametar koji je rušio PHP 8
+            $mail->addReplyTo($visitor_email, $name);
 
             //Content
-            $mail->isHTML(true);                                  //Set email format to HTML
+            $mail->isHTML(true);
             $mail->Subject = $subject;
-            $mail->Body    = $body;
-            $mail->AltBody = 'From contact form';
+            $mail->Body    = nl2br($body); // Pretvara nove redove u <br> za HTML mejl
+            $mail->AltBody = $body;
 
             $mail->send();
-//            echo 'Message has been sent';
         } catch (Exception $e) {
-            echo "Message could not be sent. Mailer Error: {$mail->ErrorInfo}";
+            // echo "Message could not be sent. Mailer Error: {$mail->ErrorInfo}";
         }
 
-
         header('Location: thank-you.html');
-	}
+        exit;
+    }
 }
 
 // Function to validate against any email injection attempts
 function IsInjected($str)
 {
-  $injections = array('(\n+)',
-              '(\r+)',
-              '(\t+)',
-              '(%0A+)',
-              '(%0D+)',
-              '(%08+)',
-              '(%09+)'
-              );
+  $injections = array('(\n+)', '(\r+)', '(\t+)', '(%0A+)', '(%0D+)', '(%08+)', '(%09+)');
   $inject = join('|', $injections);
   $inject = "/$inject/i";
-  if(preg_match($inject,$str))
-    {
+
+  if(preg_match($inject,$str)) {
     return true;
-  }
-  else
-    {
+  } else {
     return false;
   }
 }
