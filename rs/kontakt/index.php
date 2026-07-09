@@ -7,10 +7,10 @@
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-// POPRAVLJENO: Sada vuče PHPMailer iz svog lokalnog /rs/ foldera, nema greške sa putanjama
-require __DIR__ . '/PHPMailer/src/Exception.php';
-require __DIR__ . '/PHPMailer/src/PHPMailer.php';
-require __DIR__ . '/PHPMailer/src/SMTP.php';
+// POPRAVLJENO: Vraća se dva koraka unazad (iz /kontakt/ i iz /rs/) i ulazi u glavni /contact/PHPMailer
+require __DIR__ . '/../../contact/PHPMailer/src/Exception.php';
+require __DIR__ . '/../../contact/PHPMailer/src/PHPMailer.php';
+require __DIR__ . '/../../contact/PHPMailer/src/SMTP.php';
 
 $mail = new PHPMailer(true);
 $your_email = 'test@restop.rs'; // <<=== update to your email address
