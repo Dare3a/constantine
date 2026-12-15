@@ -130,7 +130,7 @@ function IsInjected($str)
 
     <!-- Additional CSS Files -->
     <link rel="stylesheet" href="../assets/css/fontawesome.css">
-    <link href="../assets/css/templatemo-stand-blog.css?v=1.0.2" rel="stylesheet">
+    <link href="../assets/css/templatemo-stand-blog.css?v=20261215.1" rel="stylesheet">
 
 <script type="application/ld+json">
 {
