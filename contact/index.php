@@ -137,7 +137,7 @@ function IsInjected($str){
 
       <link rel="stylesheet" href="../assets/css/fontawesome.css">
 
-      <link rel="stylesheet" href="../assets/css/templatemo-stand-blog.css">
+      <link href="../assets/css/templatemo-stand-blog.css?v=1.0.1" rel="stylesheet">
 
 	  <script src="component/jquery/jquery-3.2.1.min.js"></script>
 
